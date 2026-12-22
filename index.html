@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>振り子の奥</title>
-<meta name="claude:search" content="振り子の重なりの隙間から文字を読み取り、ひらがなの単語を打ち込むタイムアタックゲーム。周期の違う円い振り子が前後に重なって揺れ、手前が奥の文字を隠す。黒と白に割れた画面で、振り子は左で白、右で黒に変わる。書体は明朝。全8語、ローマ字入力。タイピングゲーム、単語パズル。">
+<meta name="claude:search" content="振り子の重なりの隙間から文字を読み取り、ひらがなの単語を打ち込むタイムアタックゲーム。周期の違う円い振り子が前後に重なって揺れ、手前が奥の文字を隠す。黒と白に割れた画面で、振り子は左で白、右で黒に変わる。書体は明朝。8語、長い言葉、20文字の文、120秒の時間制限の4つの遊び方がある。ローマ字入力。タイピングゲーム、単語パズル。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,7 +16,7 @@ body{margin:0;background:#000;color:#fff;font:400 16px/1.7 "Zen Kaku Gothic New"
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 [hidden]{display:none!important}
 /* 白で描いて差の絶対値で合成し、黒地では白、白地では黒に見せる */
-header,.foot,#end{mix-blend-mode:difference}
+header,#intro,#end{mix-blend-mode:difference}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;min-height:44px;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:2px solid #fff;outline-offset:4px}
 header{position:fixed;inset:0 0 auto;display:flex;align-items:center;gap:24px;padding:10px 32px;z-index:2}
@@ -29,38 +29,54 @@ header p{margin:0;font-size:20px;font-variant-numeric:tabular-nums}
 #intro{display:grid;grid-template-columns:1fr 1fr;gap:16px 64px;align-items:end}
 h1{font:800 clamp(32px,4vw,46px)/1.1 var(--m);margin:0 0 10px}
 #intro p{margin:0;max-width:27em}
-#intro>div+div{text-align:right}
 .go{background:#fff;color:#000;font-weight:700;padding:0 36px;min-height:56px;border-radius:28px;white-space:nowrap;margin-top:14px}
 .go:hover{text-decoration:underline;text-underline-offset:5px}
-#play{text-align:center}
-#row{display:flex;align-items:end;justify-content:center;gap:18px}
-#slots{display:flex;gap:14px}
-#slots button{width:50px;height:58px;font:800 36px/50px var(--m);border-bottom:1.5px solid}
-#slots .on{border-bottom-width:5px}
-#slots i{font:400 18px/50px "Zen Kaku Gothic New",sans-serif}
+#modes{display:grid}
+#modes button{display:flex;align-items:baseline;gap:16px;text-align:left;border-top:1.5px solid;padding:9px 2px}
+#modes button:last-child{border-bottom:1.5px solid}
+#modes b{font-size:19px;white-space:nowrap}
+#modes button:hover b{text-decoration:underline;text-underline-offset:5px}
+#modes span{font-size:14px;margin-left:auto;text-align:right}
+/* 境目をまたぐと読みづらいので、入力欄はグレー一色の帯に載せる */
+#play{background:#969696;color:#000;padding-top:16px;padding-bottom:18px;text-align:center}
+#play button:focus-visible{outline-color:#000}
+#play>div:first-child{max-width:1240px;margin:auto}
+#row.split>span{display:none}
+#row{display:flex;align-items:center;justify-content:center;gap:20px;font-size:18px;font-weight:700}
+#slots{display:grid;grid-template-columns:repeat(var(--c),var(--s));gap:6px var(--gap)}
+#slots button{width:var(--s);height:calc(var(--s) + 6px);min-height:0;font:800 calc(var(--s)*.78)/var(--s) var(--m);border-bottom:2px solid}
+#slots .far{border-bottom:2px dotted}
+#slots .on{border-bottom-width:6px}
+#slots i{font:700 calc(var(--s)*.42)/var(--s) "Zen Kaku Gothic New",sans-serif}
 #slots .ok{border-bottom-style:dotted}
 .miss{animation:miss .4s}
 @keyframes miss{25%{transform:translateX(-9px)}50%{transform:translateX(7px)}75%{transform:translateX(-4px)}}
-#msg{margin:14px 0 0;min-height:1.7em}
+#line{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;margin-top:6px}
+#msg{margin:0;grid-column:2;font-size:18px;min-height:1.7em}
+#skip{justify-self:end}
 #keys{display:none;margin:8px auto 0;max-width:460px}
 #kana{display:grid;grid-template-columns:repeat(10,1fr);direction:rtl}
 #keys button{height:40px;min-height:0;font-size:20px;width:100%}
-#keys button:active,#keys [aria-pressed=true]{background:#fff;color:#000}
+#keys button:active,#keys [aria-pressed=true]{background:#000;color:#fff}
 #mods{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:4px}
 #keys #mods button{font-size:15px;height:44px;border-radius:22px}
 #end{position:fixed;inset:0;overflow:auto;z-index:3;padding:40px 32px 48px}
 #end>div{max-width:1040px;margin:auto}
 #end h2{font:800 clamp(60px,12vw,128px)/1.05 var(--m);margin:0}
+#note{max-width:calc(50% - 16px);min-height:1.7em}
 #end h2 small{font-size:.35em;margin-left:.2em}
 #list{list-style:none;margin:28px 0 20px;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 64px}
 #list li{display:flex;align-items:baseline;gap:14px;padding:6px 0}
 #list b{flex:1;font:800 clamp(20px,3.6vw,38px)/1.4 var(--m);white-space:nowrap}
-@media(hover:none),(max-width:640px){#roma{display:none}#keys{display:block}#play{padding:0 10px 10px}#msg{margin-top:8px;font-size:14px}}
+#list.wide{grid-template-columns:minmax(0,1fr)}
+#list.wide li{display:grid;grid-template-columns:1fr 1fr;gap:64px}
+#list.wide b{font-size:clamp(16px,2.05vw,24px);white-space:normal}
+@media(hover:none),(max-width:640px){#roma{display:none}#keys{display:block}#play{padding:10px 10px 10px}#line{grid-template-columns:1fr auto;margin-top:2px;padding:0 6px}#msg{grid-column:1;text-align:left;font-size:14px}}
 @media(max-width:640px){header{padding:4px 16px;gap:14px}header p{font-size:17px}header .link{font-size:14px}
-#intro{grid-template-columns:minmax(0,1fr);padding:0 16px 24px}#row{gap:8px;font-size:14px}#slots{gap:7px}
-#slots button{width:min(38px,9.5vw);height:44px;min-height:0;font-size:27px;line-height:38px}#slots i{font-size:15px;line-height:38px}
-#end{padding:28px 16px}#list{gap:0 24px}#list li{gap:6px;font-size:13px}#list b{font-size:min(16px,4.2vw)}}
-@media(max-height:560px){#intro p{font-size:14px}#msg{margin-top:4px}.foot{padding-bottom:14px}}
+#intro{grid-template-columns:minmax(0,1fr);padding:16px 16px 18px;mix-blend-mode:normal;background:#969696;color:#000}#intro button:focus-visible{outline-color:#000}#row{gap:10px;font-size:14px}
+#end{padding:28px 16px}#list{gap:0 24px}#list li{gap:6px;font-size:13px}#list.wide li{gap:24px}#list b{font-size:min(16px,4.2vw)}}
+@media(max-width:640px) and (max-height:740px){#keys button{height:34px}#keys #mods button{height:38px}#keys{margin-top:2px}}
+@media(max-height:560px){#intro p{font-size:14px}#play{padding-top:8px;padding-bottom:8px}#intro{padding-bottom:14px}}
 @media(prefers-reduced-motion:reduce){.miss{animation:none}}
 </style>
 </head>
@@ -68,38 +84,50 @@ h1{font:800 clamp(32px,4vw,46px)/1.1 var(--m);margin:0 0 10px}
 <canvas id="cv" role="img" aria-label="前後に重なって揺れる、文字の書かれた振り子"></canvas>
 <header id="head">
   <p id="no"></p>
-  <button class="link" id="skip" hidden>答えを見る</button>
   <button class="link" id="snd">音を消す</button>
   <p id="time" hidden></p>
 </header>
 <section class="foot" id="intro">
   <div><h1>振り子の奥</h1>
   <p>いちばん手前の振り子が1文字目、いちばん奥が最後の文字。重なりの隙間から読み取って、<span id="roma">ローマ字で</span>打ち込んでください。</p></div>
-  <div><p id="best" style="max-width:none"></p><button class="go" id="go">はじめる</button></div>
+  <div id="modes"></div>
 </section>
 <section class="foot" id="play" hidden>
   <div id="row"><span>手前</span><div id="slots"></div><span>奥</span></div>
-  <p id="msg" role="status"></p>
+  <div id="line"><p id="msg" role="status"></p><button class="link" id="skip">答えを見る</button></div>
   <div id="keys"><div id="kana"></div><div id="mods"><button data-m="1" aria-pressed="false">濁点 ゛</button><button data-m="2" aria-pressed="false">半濁点 ゜</button><button data-a="right">飛ばす</button><button data-a="back">消す</button></div></div>
 </section>
 <section id="end" hidden><div>
   <h2 id="total"></h2>
   <p id="note"></p>
   <ol id="list"></ol>
-  <button class="go" id="again">もう一度</button>
+  <button class="go" id="again">もう一度</button> <button class="link" id="back" style="margin-left:20px">はじめの画面へ</button>
 </div></section>
 <script>
 {
 const $=i=>document.getElementById(i),cv=$('cv'),c=cv.getContext('2d');
 const COL=['#fff','#000'],GREY='#969696',FONT='800 100px "Shippori Mincho B1","Yu Mincho","Hiragino Mincho ProN",serif';
-const LEN=[3,4,4,5,5,6,6,7],MISS=5,GIVE=30,FLIP=.13;
-const SPEED=1.8,BEST='furiko-kana-best-3';
+const MISS=5,FLIP=.13,SPEED=1.8;
+/* len は1問ごとの文字数の幅。limit があれば、その秒数で何語読めるかを競う */
+const MODES={
+  n:{name:'8語を読む',about:'3〜7文字',unit:'語目',len:[[3],[4],[4],[5],[5],[6],[6],[7]],give:30,best:'furiko-kana-best-3'},
+  l:{name:'長い言葉を読む',about:'7〜13文字を5つ',unit:'つ目',len:[[7],[8],[9],[10],[11,13]],give:30,best:'furiko-kana-best-long'},
+  x:{name:'20文字の文を読む',about:'3つの文',unit:'文目',len:[[20],[20],[20]],give:60,best:'furiko-kana-best-20'},
+  t:{name:'120秒で何語読めるか',about:'だんだん長くなる',unit:'語目',len:[[3],[3],[4],[4],[5],[5],[6],[6],[7],[8],[9],[10],[11,13],[14,17]],limit:120,give:15,best:'furiko-kana-best-120'}};
+const rangeAt=i=>{const l=MODES[G.mode].len,x=l[Math.min(i,l.length-1)];return[x[0],x[1]??x[0]]};
+const wantFor=n=>[.42,.36,.27,.2,.15,.13,.11,.1][n-3]??.08;
 /* 拗音・促音・長音は、円盤いっぱいに組むと普通の仮名と見分けられないので使わない */
 const ALL=`つばめ ねむり かがみ とけい さくら ひかり けむり まくら こだま うさぎ めがね いのち ゆびわ すずめ あられ ほたる
 ゆうぐれ つきかげ しずけさ まよなか ともしび かみなり さざなみ ひぐらし ふくろう みずうみ あけがた むらさき ろうそく おもかげ たそがれ こもれび さみだれ うつせみ
 あまやどり いなびかり ものがたり わすれもの すなどけい ねこやなぎ かくれんぼ ほしあかり みずたまり かざぐるま つむじかぜ たからもの ゆきだるま あかねぐも にわかあめ まちぼうけ
 よるのとばり あめのにおい ほしくずいろ こうもりがさ かくしとびら わたりろうか すいへいせん ひとりしずか おいてけぼり ゆうぐれどき ひこうきぐも とおりすがり
-つきのうらがわ まわりどうろう えんぴつけずり てのひらがえし せんこうはなび`.split(/\s+/);
+つきのうらがわ まわりどうろう えんぴつけずり てのひらがえし せんこうはなび ゆきのふるよる あさやけのうみ まどぎわのねこ くもりのちはれ ゆうやけこやけ
+あめあがりのにじ まよなかのとけい とうだいのあかり しろながすくじら かぜのとおりみち うみのみえるまち よあけまえのまち わすれられたにわ はるのよるのゆめ
+ふゆのだいさんかく とけいじかけのとり かがみのむこうがわ あまやどりのふたり つきあかりのさんぽ なつやすみのおわり だれもいないとおり
+みずうみにうつるつき よぞらにのこるけむり とおくできこえるかね ゆきのうえのあしあと ふるいひきだしのなか いちばんうしろのせき おわらないひるやすみ
+まよなかにひらくはなや つきのひかりでほんをよむ みずたまりのなかのあおぞら ねむれないよるのものがたり てがみにはさまれたおしばな つきのうらがわにすむうさぎ
+あめがやんだらさんぽにいこう とけいのはりがさかさにまわる だれもいないへやでとけいがなる まどのむこうでゆきがふりはじめる うみのそこからきこえるかねのおと
+ふりこのおくにかくれたもじをよみとるひと あめのおとをききながらむかしのほんをよむ つきあかりのみちをくろねこがあるいていく ゆきのふるまちにあおいあかりがともるよる とおいうみのむこうにちいさなしまがみえる ふるいとけいのはりがまよなかでとまるよる`.split(/\s+/);
 
 /* ローマ字表 */
 const RO={};
@@ -114,14 +142,22 @@ const DAKU=Object.fromEntries([...'かきくけこさしすせそたちつてと
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),ease=x=>1-(1-clamp(x,0,1))**3,rnd=(a,b)=>a+Math.random()*(b-a);
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
-let mode='title',G=null,bobs=[],t=0,rev=-1,cur=0,fill=[],lock=[],buf='',mod=0,W=0,H=0,geo={};
+let mode='title',G=null,bobs=[],t=0,rev=-1,cur=0,parts=[],part=0,leave=-1,fill=[],lock=[],buf='',mod=0,W=0,H=0,geo={};
 
-function size(){
+function size(n=bobs.length){
   const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
   cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0);
+  if(mode==='play'){
+    const m=fill.length,cols=W<=900&&m>10?Math.ceil(m/2):m,gap=m>7||W<=640?6:14,s=$('slots').style;
+    s.setProperty('--c',cols);s.setProperty('--gap',gap+'px');
+    s.setProperty('--s',Math.floor(Math.min(W<=640?40:50,(Math.min(W,1240)-(W>640?190:parts.length>1?34:100))/cols-gap))+'px');
+  }
   const top=50,bot=((mode==='title'?$('intro'):$('play')).getBoundingClientRect().top||H)-22,h=bot-top;
-  const R=Math.max(32,Math.min(W*.19,h*.33,190)),amp=Math.max(R*.8,Math.min(W/2-R-8,R*2.3)),low=bot-R;
-  geo={R,amp,low,L:Math.max(low+20,amp*1.75),top,bot};
+  /* 枚数が多いときは小さくし、吊る長さに差をつけて上下に散らす */
+  const few=W<=640?4:7,many=n>few,k=many?(few/n)**(W<=640?.3:.55):1,R=Math.max(22,Math.min(W*(W<=640?.215:.19),h*.33,190)*k);
+  const amp=Math.max(R*.8,Math.min(W/2-R-8,many?h*1.15:R*2.3)),low=bot-R;
+  const D=many?Math.max(.45,(h-2*R)/R*.8*Math.min(1,(n-few+1)/7)):.45;
+  geo={R,amp,low,D,L:Math.max(low+20,amp*1.75+(many?D*R:0)),top,bot};
 }
 const swing=(b,s)=>{const x=b.a*geo.amp*Math.sin(b.w*s+b.p),l=geo.L-b.d*geo.R,q=Math.asin(clamp(x/l,-.95,.95));return{x:W/2+x,y:geo.low-geo.L+l*Math.cos(q),q:-q}};
 
@@ -132,7 +168,7 @@ function arrange(n,want,fast){
     const base=rnd(3.9,4.5)/fast;
     const T=[...Array(n)].map((_,i)=>base*(.68+.56*i/(n-1)+rnd(-.02,.02))).sort(()=>Math.random()-.5);
     const lo=Math.min(...T),hi=Math.max(...T);
-    const set=T.map(v=>({w:2*Math.PI/v,p:rnd(0,6.28),a:rnd(.8,1),d:(hi-v)/(hi-lo||1)*.45}));
+    const set=T.map(v=>({w:2*Math.PI/v,p:rnd(0,6.28),a:rnd(.8,1),d:(hi-v)/(hi-lo||1)*geo.D}));
     const seen=Array(n).fill(0),gap=Array(n).fill(0),run=Array(n).fill(0),N=300,dt=.12,r2=geo.R**2,o=geo.R*.45;
     for(let s=0;s<N;s++){
       const P=set.map(b=>swing(b,s*dt));
@@ -150,31 +186,39 @@ function arrange(n,want,fast){
   }
   return best;
 }
-function hang(chars,want,fast){
-  size();bobs=arrange(chars.length,want,fast);
+function glyph(b,ch){
   c.font=FONT;c.textAlign='left';c.textBaseline='alphabetic';
-  bobs.forEach((b,i)=>{
-    const m=c.measureText(b.ch=chars[i]),w=m.actualBoundingBoxLeft+m.actualBoundingBoxRight,h=m.actualBoundingBoxAscent+m.actualBoundingBoxDescent;
-    b.s=Math.min(1.24/w,1.16/h,.0145);b.ox=(m.actualBoundingBoxLeft-m.actualBoundingBoxRight)/2;b.oy=(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2;
-    b.side=swing(b,0).x>W/2?1:0;b.flip=9;
-  });
-  t=0;rev=-1;
+  const m=c.measureText(b.ch=ch),w=m.actualBoundingBoxLeft+m.actualBoundingBoxRight,h=m.actualBoundingBoxAscent+m.actualBoundingBoxDescent;
+  b.s=Math.min(1.24/w,1.16/h,.0145);b.ox=(m.actualBoundingBoxLeft-m.actualBoundingBoxRight)/2;b.oy=(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2;
+  b.side=swing(b,0).x>W/2?1:0;b.flip=9;return b;
+}
+function hang(chars,want,fast){
+  size(chars.length);bobs=arrange(chars.length,want,fast);
+  bobs.forEach((b,i)=>glyph(b,chars[i]));
+  t=0;rev=leave=-1;
 }
 function face(b,x,y,r,q,k){
   c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=COL[k];c.fill();
   c.save();c.translate(x,y);c.rotate(q);c.scale(b.s*r,b.s*r);c.font=FONT;c.fillStyle=COL[1-k];c.fillText(b.ch,b.ox,b.oy);c.restore();
 }
+function lineup(n){
+  let rows=1,per=n,rr;
+  while((rr=(W-32)/(per*2.1))<30&&rows<4)per=Math.ceil(n/++rows);
+  return{per,rows,rr:Math.min(rr,(geo.bot-geo.top)/(rows*2.2),190)};
+}
 function draw(dt){
   c.fillStyle='#000';c.fillRect(0,0,W/2,H);c.fillStyle='#fff';c.fillRect(W/2,0,W/2+1,H);
   if(mode==='end')return;
-  const n=bobs.length,inn=ease(t/1.1),e=rev<0?0:ease(rev/.9),rr=Math.min(geo.R,(W-32)/(n*2.1));
+  const n=bobs.length,inn=ease(t/(part?.7:1.1))*(leave<0?1:1-clamp(leave/.35,0,1)**2),e=rev<0?0:ease(rev/.9),{per,rows,rr}=lineup(n);
   for(let i=n-1;i>=0;i--){
     const b=bobs[i];let{x,y,q}=swing(b,t),r=geo.R;
-    y-=(1-inn)*(H+r);
-    if(e){x+=(W/2+(i-(n-1)/2)*rr*2.1-x)*e;y+=((geo.top+geo.bot)/2-y)*e;r+=(rr-r)*e;q*=1-e}
+    y-=(1-inn)*(H+r);if(b.off)y=-r-20;
+    if(e){
+      const row=i/per|0,cols=Math.min(per,n-row*per),tx=W/2+(i%per-(cols-1)/2)*rr*2.1;
+      x=b.off?tx:x+(tx-x)*e;y+=((geo.top+geo.bot)/2+(row-(rows-1)/2)*rr*2.2-y)*e;r+=(rr-r)*e;q*=1-e}
     const side=x>W/2+.5?1:x<W/2-.5?0:b.side;
     b.flip+=dt;
-    if(side!==b.side){b.side=side;b.flip=calm.matches?9:0;if(i===0&&mode==='play'&&rev<0&&t>1)tick(ac,side)}
+    if(side!==b.side){b.side=side;b.flip=calm.matches?9:0;if(i===0&&mode==='play'&&rev<0&&leave<0&&t>1)tick(ac,side)}
     const p=clamp(b.flip/FLIP,0,1),k=b.side,px=W/2+(x-W/2)*e,py=geo.low-geo.L-(1-inn)*(H+r);
     c.beginPath();c.moveTo(px,py);c.lineTo(x,y);
     c.lineWidth=6;c.strokeStyle=GREY;c.stroke();c.lineWidth=2;c.strokeStyle=COL[p<.5?1-k:k];c.stroke();
@@ -214,66 +258,86 @@ const label=()=>$('snd').textContent=sound?'音を消す':'音を出す';
 
 const fmt=s=>s.toFixed(1),say=s=>$('msg').textContent=s;
 function slots(){
-  $('slots').innerHTML=fill.map((x,i)=>`<button id="slot${i}" class="${i===cur?'on':''} ${lock[i]?'ok':''}" aria-label="${i+1}文字目 ${x||'空き'}${lock[i]?' 正解':''}">${x||(i===cur&&buf?`<i>${buf}</i>`:'&nbsp;')}</button>`).join('');
-  [...$('slots').children].forEach((b,i)=>b.onclick=()=>{if(!lock[i]&&rev<0){cur=i;buf='';slots()}});
+  $('slots').innerHTML=fill.map((x,i)=>`<button id="slot${i}" class="${i===cur?'on':''} ${i<parts[part][0]||i>=parts[part][1]?'far':''}" aria-label="${i+1}文字目 ${x||'空き'}${lock[i]?' 正解':''}">${x||(i===cur&&buf?`<i>${buf}</i>`:'&nbsp;')}</button>`).join('');
+  [...$('slots').children].forEach((b,i)=>b.onclick=()=>{if(!lock[i]&&rev<0&&i>=parts[part][0]&&i<parts[part][1]){cur=i;buf='';slots()}});
 }
 function kana(){
   $('kana').innerHTML=[...GRID].map(x=>{const y=mod===1?DAKU[x]:mod===2?HAN[x]:x;return x==='・'||!y?'<span></span>':`<button data-k="${y}">${y}</button>`}).join('');
   document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.m===mod));
 }
-const step=d=>{const n=fill.length;for(let k=1;k<=n;k++){const j=(cur+d*k+n*k)%n;if(!lock[j]){cur=j;return}}};
+const step=d=>{const[a,b]=parts[part],n=b-a;for(let k=1;k<=n;k++){const j=a+(cur-a+d*k+n*k)%n;if(!lock[j]){cur=j;return}}};
 function round(){
-  mode='play';const w=G.words[G.i],n=w.length;
+  mode='play';const w=G.words[G.i]??=pick(),n=w.length;
   fill=Array(n).fill('');lock=Array(n).fill(false);cur=0;buf='';
-  $('no').textContent=`${G.i+1}語目`;
-  say(G.i?'':getComputedStyle($('keys')).display==='none'?'読めない文字はスペースで飛ばせます。「ん」は nn です。':'読めない文字は飛ばして、あとから埋められます。');
-  slots();$('skip').disabled=false;
-  hang([...w],[.42,.36,.32,.26,.23,.19,.17,.14][G.i],SPEED*(1+G.i*.03));
+  /* 長い文は円盤を小さくせず、組に分けて順に吊る */
+  const cap=innerWidth<=640?(n<=7?7:5):10,g=Math.ceil(n/cap);
+  parts=[...Array(g)].map((_,k)=>[Math.round(k*n/g),Math.round((k+1)*n/g)]);part=0;
+  $('row').classList.toggle('split',g>1);
+  $('no').textContent=G.i+1+MODES[G.mode].unit;
+  say(G.i?'':getComputedStyle($('keys')).display==='none'?'読めない文字はスペースで飛ばせます。「ん」は nn です。':'読めない文字は飛ばせます。');
+  $('skip').disabled=false;group();
 }
-function start(){
-  wake();G={i:0,time:0,words:[],secs:[]};
-  for(const l of LEN){const p=ALL.filter(w=>w.length===l&&!G.words.includes(w));G.words.push(p[Math.random()*p.length|0])}
-  show();round();
+function group(){
+  const[a,b]=parts[part],w=G.words[G.i];
+  if(parts.length>1)say(`手前から${a+1}〜${b}文字目が揺れています。`);
+  slots();hang([...w].slice(a,b),wantFor(b-a),SPEED*(1+Math.min(G.i,7)*.03));
 }
-function show(){for(const i of['intro','end'])$(i).hidden=true;for(const i of['head','play','time','skip'])$(i).hidden=false;document.activeElement?.blur()}
+function pick(){
+  const[a,b]=rangeAt(G.i),all=ALL.filter(w=>w.length>=a&&w.length<=b),p=all.filter(w=>!G.words.includes(w)),q=p.length?p:all;
+  return q[Math.random()*q.length|0];
+}
+function start(m){wake();G={mode:m,i:0,time:0,words:[],secs:[],gave:[]};show();round()}
+function show(){for(const i of['intro','end'])$(i).hidden=true;for(const i of['head','play','time'])$(i).hidden=false;document.activeElement?.blur()}
+const lose=()=>MODES[G.mode].limit?'減りました':'加算しました';
 function solved(gave){
-  G.secs[G.i]=G.time-G.secs.reduce((a,b)=>a+b,0);
-  rev=0;$('skip').disabled=true;cur=-1;buf='';slots();
-  say(gave?`答えを見たので${GIVE}秒加算しました。`:`${fmt(G.secs[G.i])}秒で読みました。`);
+  G.secs[G.i]=G.time-G.secs.reduce((a,b)=>a+b,0);G.gave[G.i]=!!gave;
+  const[a,b]=parts[part],now=bobs;
+  if(parts.length>1)bobs=[...G.words[G.i]].map((ch,i)=>i>=a&&i<b?now[i-a]:{...glyph({...now[0]},ch),off:true});
+  rev=0;leave=-1;$('skip').disabled=true;cur=-1;buf='';slots();
+  say(gave?`答えを見たので${MODES[G.mode].give}秒${lose()}。`:`${fmt(G.secs[G.i])}秒で読みました。`);
   if(!gave)[294,440,587].forEach((f,i)=>setTimeout(note,i*90,f,.06,1.2));
 }
 function put(ch){
-  if(mode!=='play'||rev>=0||lock[cur])return;
+  if(mode!=='play'||rev>=0||leave>=0||lock[cur])return;
   buf='';fill[cur]=ch;
-  if(fill.every(Boolean)){
-    lock=[...G.words[G.i]].map((x,i)=>x===fill[i]);
-    if(lock.every(Boolean))return solved();
-    const bad=lock.filter(x=>!x).length;
-    G.time+=MISS;fill=fill.map((x,i)=>lock[i]?x:'');cur=lock.indexOf(false);
-    say(`${bad}文字違います。${MISS}秒加算しました。`);note(110,.09,.4);
-    $('slots').classList.remove('miss');void $('slots').offsetWidth;$('slots').classList.add('miss');
-  }else for(let k=0;k<fill.length;k++){cur=(cur+1)%fill.length;if(!fill[cur])break}
+  const[a,b]=parts[part],mine=fill.slice(a,b);
+  if(mine.every(Boolean)){
+    const w=G.words[G.i];
+    for(let i=a;i<b;i++)lock[i]=w[i]===fill[i];
+    const bad=lock.slice(a,b).filter(x=>!x).length;
+    if(!bad){
+      if(part===parts.length-1)return solved();
+      cur=b;leave=0;note(440,.05,.6);
+    }else{
+      G.time+=MISS;for(let i=a;i<b;i++)if(!lock[i])fill[i]='';cur=lock.indexOf(false,a);
+      say(`${bad}文字違います。${MISS}秒${lose()}。`);note(110,.09,.4);
+      $('slots').classList.remove('miss');void $('slots').offsetWidth;$('slots').classList.add('miss');
+    }
+  }else for(let k=a;k<b;k++){cur=cur+1<b?cur+1:a;if(!fill[cur])break}
   slots();
 }
 function type(x){
-  if(mode!=='play'||rev>=0)return;
+  if(mode!=='play'||rev>=0||leave>=0)return;
   let s=buf+x;
   if(!isHead(s)){if(buf==='n')put('ん');s=isHead(x)?x:''}
   if(rev>=0)return;
   buf=s;if(RO[s])put(RO[s]);else slots();
 }
 function act(k){
-  if(mode!=='play'||rev>=0)return;
+  if(mode!=='play'||rev>=0||leave>=0)return;
   if(k==='back'){if(buf)buf=buf.slice(0,-1);else{if(!fill[cur])step(-1);if(!lock[cur])fill[cur]=''}}
   else if(buf==='n')put('ん');
   else{buf='';step(k==='left'?-1:1)}
   slots();
 }
 function finish(){
-  mode='end';const s=G.time,old=+store.get(BEST)||0,rec=!old||s<old;if(rec)store.set(BEST,s);
-  $('total').innerHTML=`${fmt(s)}<small>秒</small>`;
-  $('note').textContent=!old?'最初の記録です。':rec?`自己ベスト更新。これまでは${fmt(old)}秒でした。`:`自己ベストは${fmt(old)}秒です。`;
-  $('list').innerHTML=G.words.map((w,i)=>`<li><b>${w}</b><span>${fmt(G.secs[i])}秒</span></li>`).join('');
+  const M=MODES[G.mode],lim=M.limit,done=G.words.filter((_,i)=>G.secs[i]!=null&&!G.gave[i]).length;
+  const s=lim?done:G.time,show=v=>lim?v+'語':fmt(v)+'秒',old=+store.get(M.best)||0,rec=lim?s>old:!old||s<old;
+  if(rec)store.set(M.best,s);
+  mode='end';$('total').innerHTML=lim?`${s}<small>語</small>`:`${fmt(s)}<small>秒</small>`;
+  $('note').textContent=!old?(s?'最初の記録です。':''):rec?`自己ベスト更新。これまでは${show(old)}でした。`:`自己ベストは${show(old)}です。`;
+  $('list').className=Math.max(...G.words.map(w=>w.length))>7?'wide':'';
+  $('list').innerHTML=G.words.map((w,i)=>`<li><b>${w}</b><span>${G.secs[i]==null?'時間切れ':lim&&G.gave[i]?'答えを見た':fmt(G.secs[i])+'秒'}</span></li>`).join('');
   $('head').hidden=$('play').hidden=true;$('end').hidden=false;$('end').scrollTop=0;$('again').focus({preventScroll:true});
 }
 
@@ -282,9 +346,14 @@ function frame(now){
   const dt=Math.min(.05,(now-last)/1000||0);last=now;
   if(rev<0){if(mode==='play'||!calm.matches||t<3)t+=dt}else if(mode==='play')rev+=dt;
   if(mode==='play'&&rev<0)G.time+=dt;
-  if(mode==='play')$('time').textContent=fmt(G.time)+'秒';
+  if(mode==='play'){const l=MODES[G.mode].limit;$('time').textContent=l?`残り${fmt(Math.max(0,l-G.time))}秒`:fmt(G.time)+'秒'}
+  if(leave>=0&&rev<0&&(leave+=dt)>.35){part++;group()}
   draw(dt);
-  if(mode==='play'&&rev>2.2){if(++G.i<LEN.length)round();else finish()}
+  if(mode==='play'){
+    const M=MODES[G.mode],out=M.limit&&G.time>=M.limit;
+    if(rev<0&&out)finish();
+    else if(rev>(M.limit?1.5:fill.length>10?3.5:2.2)){if(out||(!M.limit&&G.i+1>=M.len.length))finish();else{G.i++;round()}}
+  }
   requestAnimationFrame(frame);
 }
 
@@ -300,12 +369,17 @@ $('keys').onclick=e=>{
   const d=e.target.dataset;
   if(d.k){mod=0;kana();put(d.k)}else if(d.m){mod=mod===+d.m?0:+d.m;kana()}else if(d.a)act(d.a);
 };
-$('go').onclick=$('again').onclick=start;
-$('skip').onclick=()=>{$('skip').blur();if(rev>=0)return;G.time+=GIVE;fill=[...G.words[G.i]];solved(true)};
+function menu(){
+  $('modes').innerHTML=Object.entries(MODES).map(([k,m])=>{const v=+store.get(m.best);return`<button id="mode-${k}"><b>${m.name}</b><span>${m.about}${v?`<br>自己ベスト ${m.limit?v+'語':fmt(v)+'秒'}`:''}</span></button>`}).join('');
+  for(const k in MODES)$('mode-'+k).onclick=()=>start(k);
+}
+$('again').onclick=()=>start(G.mode);
+$('back').onclick=()=>{mode='title';part=0;$('end').hidden=true;$('head').hidden=$('intro').hidden=false;$('no').textContent='';$('time').hidden=true;menu();hang([...'振り子の奥'],.35,SPEED*.9)};
+$('skip').onclick=()=>{$('skip').blur();if(rev>=0||leave>=0)return;G.time+=MODES[G.mode].give;fill=[...G.words[G.i]];solved(true)};
 $('snd').onclick=()=>{sound=!sound;store.set('furiko-sound',sound?'1':'0');label();wake();$('snd').blur()};
-addEventListener('resize',size);
+addEventListener('resize',()=>size());
 label();kana();
-const top=+store.get(BEST);if(top)$('best').textContent=`自己ベスト ${fmt(top)}秒`;
+menu();
 
 function boot(s){
   const title=()=>{if(mode==='title')hang([...'振り子の奥'],.35,SPEED*.9)};
@@ -313,7 +387,7 @@ function boot(s){
   document.fonts.load(FONT,'振り子の奥'+ALL.join('')).then(()=>{
     if(mode==='title')title();else if(mode==='play'&&rev<0&&fill.every(x=>!x))round();
   },()=>{});
-  if(s?.words&&s.i<LEN.length){G=s;show();round()}
+  if(MODES[s?.mode]&&s.gave&&(MODES[s.mode].limit||s.i<MODES[s.mode].len.length)){G=s;show();round()}
 }
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>mode==='play'?{...G,i:rev<0?G.i:G.i+1}:{});
