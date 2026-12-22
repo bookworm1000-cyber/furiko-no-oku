@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>振り子の奥</title>
+<meta name="claude:search" content="振り子の重なりの隙間から文字を読み取り、ひらがなの単語を打ち込むタイムアタックゲーム。周期の違う円い振り子が前後に重なって揺れ、手前が奥の文字を隠す。黒と白に割れた画面で、振り子は左で白、右で黒に変わる。書体は明朝。全8語、ローマ字入力。タイピングゲーム、単語パズル。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@800&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
+<style>
+:root{color-scheme:dark;--m:"Shippori Mincho B1","Yu Mincho","Hiragino Mincho ProN",serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#000;color:#fff;font:400 16px/1.7 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+[hidden]{display:none!important}
+/* 白で描いて差の絶対値で合成し、黒地では白、白地では黒に見せる */
+header,.foot,#end{mix-blend-mode:difference}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;min-height:44px;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:2px solid #fff;outline-offset:4px}
+header{position:fixed;inset:0 0 auto;display:flex;align-items:center;gap:24px;padding:10px 32px;z-index:2}
+header p{margin:0;font-size:20px;font-variant-numeric:tabular-nums}
+#no{flex:1}
+.link{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
+.link:disabled{visibility:hidden}
+.link:hover{text-decoration-thickness:2px}
+.foot{position:fixed;inset:auto 0 0;padding:0 32px 32px;z-index:1}
+#intro{display:grid;grid-template-columns:1fr 1fr;gap:16px 64px;align-items:end}
+h1{font:800 clamp(32px,4vw,46px)/1.1 var(--m);margin:0 0 10px}
+#intro p{margin:0;max-width:27em}
+#intro>div+div{text-align:right}
+.go{background:#fff;color:#000;font-weight:700;padding:0 36px;min-height:56px;border-radius:28px;white-space:nowrap;margin-top:14px}
+.go:hover{text-decoration:underline;text-underline-offset:5px}
+#speed{display:flex;justify-content:flex-end;gap:22px}
+#speed .link{text-decoration:none}
+#speed .link:hover{text-decoration:underline 1px}
+#speed [aria-pressed=true]{font-weight:700;text-decoration:underline 3px!important}
+#play{text-align:center}
+#row{display:flex;align-items:end;justify-content:center;gap:18px}
+#slots{display:flex;gap:14px}
+#slots button{width:50px;height:58px;font:800 36px/50px var(--m);border-bottom:1.5px solid}
+#slots .on{border-bottom-width:5px}
+#slots i{font:400 18px/50px "Zen Kaku Gothic New",sans-serif}
+#slots .ok{border-bottom-style:dotted}
+.miss{animation:miss .4s}
+@keyframes miss{25%{transform:translateX(-9px)}50%{transform:translateX(7px)}75%{transform:translateX(-4px)}}
+#msg{margin:14px 0 0;min-height:1.7em}
+#keys{display:none;margin:8px auto 0;max-width:460px}
+#kana{display:grid;grid-template-columns:repeat(10,1fr);direction:rtl}
+#keys button{height:40px;min-height:0;font-size:20px;width:100%}
+#keys button:active,#keys [aria-pressed=true]{background:#fff;color:#000}
+#mods{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:4px}
+#keys #mods button{font-size:15px;height:44px;border-radius:22px}
+#end{position:fixed;inset:0;overflow:auto;z-index:3;padding:40px 32px 48px}
+#end>div{max-width:1040px;margin:auto}
+#end h2{font:800 clamp(60px,12vw,128px)/1.05 var(--m);margin:0}
+#end h2 small{font-size:.35em;margin-left:.2em}
+#list{list-style:none;margin:28px 0 20px;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 64px}
+#list li{display:flex;align-items:baseline;gap:14px;padding:6px 0}
+#list b{flex:1;font:800 clamp(20px,3.6vw,38px)/1.4 var(--m);white-space:nowrap}
+@media(hover:none),(max-width:640px){#roma{display:none}#keys{display:block}#play{padding:0 10px 10px}#msg{margin-top:8px;font-size:14px}}
+@media(max-width:640px){header{padding:4px 16px;gap:14px}header p{font-size:17px}header .link{font-size:14px}
+#intro{grid-template-columns:minmax(0,1fr);padding:0 16px 24px}#row{gap:8px;font-size:14px}#slots{gap:7px}
+#slots button{width:min(38px,9.5vw);height:44px;min-height:0;font-size:27px;line-height:38px}#slots i{font-size:15px;line-height:38px}
+#end{padding:28px 16px}#list{gap:0 24px}#list li{gap:6px;font-size:13px}#list b{font-size:min(16px,4.2vw)}}
+@media(max-height:560px){#intro p{font-size:14px}#msg{margin-top:4px}.foot{padding-bottom:14px}}
+@media(prefers-reduced-motion:reduce){.miss{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="cv" role="img" aria-label="前後に重なって揺れる、文字の書かれた振り子"></canvas>
+<header id="head">
+  <p id="no"></p>
+  <button class="link" id="skip" hidden>答えを見る</button>
+  <button class="link" id="snd">音を消す</button>
+  <p id="time" hidden></p>
+</header>
+<section class="foot" id="intro">
+  <div><h1>振り子の奥</h1>
+  <p>いちばん手前の振り子が1文字目、いちばん奥が最後の文字。重なりの隙間から読み取って、<span id="roma">ローマ字で</span>打ち込んでください。</p></div>
+  <div><div id="speed" role="group" aria-label="揺れの速さ"></div><p id="best" style="max-width:none"></p><button class="go" id="go">はじめる</button></div>
+</section>
+<section class="foot" id="play" hidden>
+  <div id="row"><span>手前</span><div id="slots"></div><span>奥</span></div>
+  <p id="msg" role="status"></p>
+  <div id="keys"><div id="kana"></div><div id="mods"><button data-m="1" aria-pressed="false">濁点 ゛</button><button data-m="2" aria-pressed="false">半濁点 ゜</button><button data-a="right">飛ばす</button><button data-a="back">消す</button></div></div>
+</section>
+<section id="end" hidden><div>
+  <h2 id="total"></h2>
+  <p id="note"></p>
+  <ol id="list"></ol>
+  <button class="go" id="again">もう一度</button> <button class="link" id="back" style="margin-left:20px">速さを変える</button>
+</div></section>
+<script>
+{
+const $=i=>document.getElementById(i),cv=$('cv'),c=cv.getContext('2d');
+const COL=['#fff','#000'],GREY='#969696',FONT='800 100px "Shippori Mincho B1","Yu Mincho","Hiragino Mincho ProN",serif';
+const LEN=[3,4,4,5,5,6,6,7],MISS=5,GIVE=30,FLIP=.13;
+const SPEED=[['ゆったり',1,''],['速め',1.4,'-2'],['かなり速い',1.8,'-3']];
+/* 拗音・促音・長音は、円盤いっぱいに組むと普通の仮名と見分けられないので使わない */
+const ALL=`つばめ ねむり かがみ とけい さくら ひかり けむり まくら こだま うさぎ めがね いのち ゆびわ すずめ あられ ほたる
+ゆうぐれ つきかげ しずけさ まよなか ともしび かみなり さざなみ ひぐらし ふくろう みずうみ あけがた むらさき ろうそく おもかげ たそがれ こもれび さみだれ うつせみ
+あまやどり いなびかり ものがたり わすれもの すなどけい ねこやなぎ かくれんぼ ほしあかり みずたまり かざぐるま つむじかぜ たからもの ゆきだるま あかねぐも にわかあめ まちぼうけ
+よるのとばり あめのにおい ほしくずいろ こうもりがさ かくしとびら わたりろうか すいへいせん ひとりしずか おいてけぼり ゆうぐれどき ひこうきぐも とおりすがり
+つきのうらがわ まわりどうろう えんぴつけずり てのひらがえし せんこうはなび`.split(/\s+/);
+
+/* ローマ字表 */
+const RO={};
+const rowOf=(k,s)=>[...s].forEach((x,i)=>{if(x!=='・')RO[k+'aiueo'[i]]=x});
+Object.entries({'':'あいうえお',k:'かきくけこ',s:'さしすせそ',t:'たちつてと',n:'なにぬねの',h:'はひふへほ',m:'まみむめも',y:'や・ゆ・よ',r:'らりるれろ',w:'わ・・・を',g:'がぎぐげご',z:'ざじずぜぞ',d:'だぢづでど',b:'ばびぶべぼ',p:'ぱぴぷぺぽ',c:'か・く・こ'}).forEach(([k,s])=>rowOf(k,s));
+Object.assign(RO,{shi:'し',chi:'ち',tsu:'つ',fu:'ふ',ji:'じ',nn:'ん',xn:'ん',"n'":'ん'});
+const isHead=s=>Object.keys(RO).some(k=>k.startsWith(s));
+/* 五十音の並び。濁点・半濁点は先に押してから文字を選ぶ */
+const GRID='あかさたなはまやらわいきしちにひみ・り・うくすつぬふむゆるをえけせてねへめ・れ・おこそとのほもよろん';
+const DAKU=Object.fromEntries([...'かきくけこさしすせそたちつてとはひふへほ'].map((x,i)=>[x,'がぎぐげござじずぜぞだぢづでどばびぶべぼ'[i]])),HAN={は:'ぱ',ひ:'ぴ',ふ:'ぷ',へ:'ぺ',ほ:'ぽ'};
+
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),ease=x=>1-(1-clamp(x,0,1))**3,rnd=(a,b)=>a+Math.random()*(b-a);
+const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+let mode='title',G=null,bobs=[],t=0,rev=-1,cur=0,sp=+(store.get('furiko-speed')??1),fill=[],lock=[],buf='',mod=0,W=0,H=0,geo={};
+
+function size(){
+  const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
+  cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0);
+  const top=50,bot=((mode==='title'?$('intro'):$('play')).getBoundingClientRect().top||H)-22,h=bot-top;
+  const R=Math.max(32,Math.min(W*.19,h*.33,190)),amp=Math.max(R*.8,Math.min(W/2-R-8,R*2.3)),low=bot-R;
+  geo={R,amp,low,L:Math.max(low+20,amp*1.75),top,bot};
+}
+const swing=(b,s)=>{const x=b.a*geo.amp*Math.sin(b.w*s+b.p),l=geo.L-b.d*geo.R,q=Math.asin(clamp(x/l,-.95,.95));return{x:W/2+x,y:geo.low-geo.L+l*Math.cos(q),q:-q}};
+
+/* 奥の文字も必ず時々は見えるよう、候補を試し揺らしして選ぶ */
+function arrange(n,want,fast){
+  let best=null,score=1e9;
+  for(let k=0;k<50;k++){
+    const base=rnd(3.9,4.5)/fast;
+    const T=[...Array(n)].map((_,i)=>base*(.68+.56*i/(n-1)+rnd(-.02,.02))).sort(()=>Math.random()-.5);
+    const lo=Math.min(...T),hi=Math.max(...T);
+    const set=T.map(v=>({w:2*Math.PI/v,p:rnd(0,6.28),a:rnd(.8,1),d:(hi-v)/(hi-lo||1)*.45}));
+    const seen=Array(n).fill(0),gap=Array(n).fill(0),run=Array(n).fill(0),N=300,dt=.12,r2=geo.R**2,o=geo.R*.45;
+    for(let s=0;s<N;s++){
+      const P=set.map(b=>swing(b,s*dt));
+      for(let i=1;i<n;i++){
+        let vis=0;
+        for(const[u,v]of[[0,0],[o,o],[-o,o],[o,-o],[-o,-o]]){
+          let hid=false;for(let j=0;j<i&&!hid;j++)hid=(P[i].x+u-P[j].x)**2+(P[i].y+v-P[j].y)**2<r2;
+          if(!hid)vis++;
+        }
+        if(vis>=4){seen[i]++;run[i]=0}else gap[i]=Math.max(gap[i],run[i]+=dt);
+      }
+    }
+    const worst=Math.min(...seen.slice(1))/N,q=Math.abs(worst-want)*10+Math.max(0,Math.max(...gap)-12)+(worst<.03?50:0);
+    if(q<score){score=q;best=set}
+  }
+  return best;
+}
+function hang(chars,want,fast){
+  size();bobs=arrange(chars.length,want,fast);
+  c.font=FONT;c.textAlign='left';c.textBaseline='alphabetic';
+  bobs.forEach((b,i)=>{
+    const m=c.measureText(b.ch=chars[i]),w=m.actualBoundingBoxLeft+m.actualBoundingBoxRight,h=m.actualBoundingBoxAscent+m.actualBoundingBoxDescent;
+    b.s=Math.min(1.24/w,1.16/h,.0145);b.ox=(m.actualBoundingBoxLeft-m.actualBoundingBoxRight)/2;b.oy=(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2;
+    b.side=swing(b,0).x>W/2?1:0;b.flip=9;
+  });
+  t=0;rev=-1;
+}
+function face(b,x,y,r,q,k){
+  c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=COL[k];c.fill();
+  c.save();c.translate(x,y);c.rotate(q);c.scale(b.s*r,b.s*r);c.font=FONT;c.fillStyle=COL[1-k];c.fillText(b.ch,b.ox,b.oy);c.restore();
+}
+function draw(dt){
+  c.fillStyle='#000';c.fillRect(0,0,W/2,H);c.fillStyle='#fff';c.fillRect(W/2,0,W/2+1,H);
+  if(mode==='end')return;
+  const n=bobs.length,inn=ease(t/1.1),e=rev<0?0:ease(rev/.9),rr=Math.min(geo.R,(W-32)/(n*2.1));
+  for(let i=n-1;i>=0;i--){
+    const b=bobs[i];let{x,y,q}=swing(b,t),r=geo.R;
+    y-=(1-inn)*(H+r);
+    if(e){x+=(W/2+(i-(n-1)/2)*rr*2.1-x)*e;y+=((geo.top+geo.bot)/2-y)*e;r+=(rr-r)*e;q*=1-e}
+    const side=x>W/2+.5?1:x<W/2-.5?0:b.side;
+    b.flip+=dt;
+    if(side!==b.side){b.side=side;b.flip=calm.matches?9:0;if(mode==='play'&&rev<0&&t>1)note(PITCH[i%7])}
+    const p=clamp(b.flip/FLIP,0,1),k=b.side,px=W/2+(x-W/2)*e,py=geo.low-geo.L-(1-inn)*(H+r);
+    c.beginPath();c.moveTo(px,py);c.lineTo(x,y);
+    c.lineWidth=6;c.strokeStyle=GREY;c.stroke();c.lineWidth=2;c.strokeStyle=COL[p<.5?1-k:k];c.stroke();
+    c.beginPath();c.arc(x,y,r+3,0,7);c.fillStyle=GREY;c.fill();
+    if(p<1){
+      face(b,x,y,r,q,1-k);
+      c.save();c.beginPath();c.rect(k?x+r-2*r*p:x-r,y-r,2*r*p,2*r);c.clip();face(b,x,y,r,q,k);c.restore();
+    }else face(b,x,y,r,q,k);
+  }
+  if(W<=640){c.fillStyle='#000';c.fillRect(0,0,W/2,50);c.fillStyle='#fff';c.fillRect(W/2,0,W/2+1,50)}
+}
+
+/* 音: 境目を越えるたび、振り子ごとの高さで小さく鳴る */
+let ac=null,sound=store.get('furiko-sound')!=='0';
+function note(f,g=.035,len=.5){
+  if(!sound||!ac)return;const o=ac.createOscillator(),v=ac.createGain(),n=ac.currentTime;
+  o.type='sine';o.frequency.value=f;v.gain.setValueAtTime(0,n);v.gain.linearRampToValueAtTime(g,n+.006);v.gain.exponentialRampToValueAtTime(.0001,n+len);
+  o.connect(v).connect(ac.destination);o.start(n);o.stop(n+len);
+}
+const PITCH=[587,440,392,294,262,220,147];
+const wake=()=>{try{ac??=new(window.AudioContext||webkitAudioContext)();ac.resume()}catch{}};
+const label=()=>$('snd').textContent=sound?'音を消す':'音を出す';
+
+const bestKey=()=>'furiko-kana-best'+SPEED[sp][2];
+const fmt=s=>s.toFixed(1),say=s=>$('msg').textContent=s;
+function slots(){
+  $('slots').innerHTML=fill.map((x,i)=>`<button id="slot${i}" class="${i===cur?'on':''} ${lock[i]?'ok':''}" aria-label="${i+1}文字目 ${x||'空き'}${lock[i]?' 正解':''}">${x||(i===cur&&buf?`<i>${buf}</i>`:'&nbsp;')}</button>`).join('');
+  [...$('slots').children].forEach((b,i)=>b.onclick=()=>{if(!lock[i]&&rev<0){cur=i;buf='';slots()}});
+}
+function kana(){
+  $('kana').innerHTML=[...GRID].map(x=>{const y=mod===1?DAKU[x]:mod===2?HAN[x]:x;return x==='・'||!y?'<span></span>':`<button data-k="${y}">${y}</button>`}).join('');
+  document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.m===mod));
+}
+const step=d=>{const n=fill.length;for(let k=1;k<=n;k++){const j=(cur+d*k+n*k)%n;if(!lock[j]){cur=j;return}}};
+function round(){
+  mode='play';const w=G.words[G.i],n=w.length;
+  fill=Array(n).fill('');lock=Array(n).fill(false);cur=0;buf='';
+  $('no').textContent=`${G.i+1}語目`;
+  say(G.i?'':getComputedStyle($('keys')).display==='none'?'読めない文字はスペースで飛ばせます。「ん」は nn です。':'読めない文字は飛ばして、あとから埋められます。');
+  slots();$('skip').disabled=false;
+  hang([...w],[.42,.36,.32,.26,.23,.19,.17,.14][G.i],SPEED[sp][1]*(1+G.i*.03));
+}
+function start(){
+  wake();G={i:0,sp,time:0,words:[],secs:[]};
+  for(const l of LEN){const p=ALL.filter(w=>w.length===l&&!G.words.includes(w));G.words.push(p[Math.random()*p.length|0])}
+  show();round();
+}
+function show(){for(const i of['intro','end'])$(i).hidden=true;for(const i of['head','play','time','skip'])$(i).hidden=false;document.activeElement?.blur()}
+function solved(gave){
+  G.secs[G.i]=G.time-G.secs.reduce((a,b)=>a+b,0);
+  rev=0;$('skip').disabled=true;cur=-1;buf='';slots();
+  say(gave?`答えを見たので${GIVE}秒加算しました。`:`${fmt(G.secs[G.i])}秒で読みました。`);
+  if(!gave)[294,440,587].forEach((f,i)=>setTimeout(note,i*90,f,.06,1.2));
+}
+function put(ch){
+  if(mode!=='play'||rev>=0||lock[cur])return;
+  buf='';fill[cur]=ch;note(880,.02,.08);
+  if(fill.every(Boolean)){
+    lock=[...G.words[G.i]].map((x,i)=>x===fill[i]);
+    if(lock.every(Boolean))return solved();
+    const bad=lock.filter(x=>!x).length;
+    G.time+=MISS;fill=fill.map((x,i)=>lock[i]?x:'');cur=lock.indexOf(false);
+    say(`${bad}文字違います。${MISS}秒加算しました。`);note(110,.09,.4);
+    $('slots').classList.remove('miss');void $('slots').offsetWidth;$('slots').classList.add('miss');
+  }else for(let k=0;k<fill.length;k++){cur=(cur+1)%fill.length;if(!fill[cur])break}
+  slots();
+}
+function type(x){
+  if(mode!=='play'||rev>=0)return;
+  let s=buf+x;
+  if(!isHead(s)){if(buf==='n')put('ん');s=isHead(x)?x:''}
+  if(rev>=0)return;
+  buf=s;if(RO[s])put(RO[s]);else slots();
+}
+function act(k){
+  if(mode!=='play'||rev>=0)return;
+  if(k==='back'){if(buf)buf=buf.slice(0,-1);else{if(!fill[cur])step(-1);if(!lock[cur])fill[cur]=''}}
+  else if(buf==='n')put('ん');
+  else{buf='';step(k==='left'?-1:1)}
+  slots();
+}
+function finish(){
+  mode='end';const s=G.time,old=+store.get(bestKey())||0,rec=!old||s<old;if(rec)store.set(bestKey(),s);
+  $('total').innerHTML=`${fmt(s)}<small>秒</small>`;
+  $('note').textContent=!old?'最初の記録です。':rec?`自己ベスト更新。これまでは${fmt(old)}秒でした。`:`自己ベストは${fmt(old)}秒です。`;
+  $('list').innerHTML=G.words.map((w,i)=>`<li><b>${w}</b><span>${fmt(G.secs[i])}秒</span></li>`).join('');
+  $('head').hidden=$('play').hidden=true;$('end').hidden=false;$('end').scrollTop=0;$('again').focus({preventScroll:true});
+}
+
+let last=0;
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000||0);last=now;
+  if(rev<0){if(mode==='play'||!calm.matches||t<3)t+=dt}else if(mode==='play')rev+=dt;
+  if(mode==='play'&&rev<0)G.time+=dt;
+  if(mode==='play')$('time').textContent=fmt(G.time)+'秒';
+  draw(dt);
+  if(mode==='play'&&rev>2.2){if(++G.i<LEN.length)round();else finish()}
+  requestAnimationFrame(frame);
+}
+
+addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||mode!=='play')return;
+  const k=e.key,ch=/^[a-z']$/i.test(k)?k:k==='Process'&&/^Key[A-Z]$/.test(e.code)?e.code[3]:'';
+  if(ch){e.preventDefault();if(!e.repeat)type(ch.toLowerCase());return}
+  if((k===' '||k==='Enter')&&e.target.closest?.('button'))return;
+  const a={' ':'right',Enter:'right',ArrowRight:'right',ArrowLeft:'left',Backspace:'back'}[k];
+  if(a){e.preventDefault();act(a)}
+});
+$('keys').onclick=e=>{
+  const d=e.target.dataset;
+  if(d.k){mod=0;kana();put(d.k)}else if(d.m){mod=mod===+d.m?0:+d.m;kana()}else if(d.a)act(d.a);
+};
+$('go').onclick=$('again').onclick=start;
+$('back').onclick=()=>{mode='title';$('end').hidden=true;$('head').hidden=$('intro').hidden=false;$('no').textContent='';$('time').hidden=$('skip').hidden=true;speeds();hang([...'振り子の奥'],.35,SPEED[sp][1]*.9)};
+$('skip').onclick=()=>{$('skip').blur();if(rev>=0)return;G.time+=GIVE;fill=[...G.words[G.i]];solved(true)};
+$('snd').onclick=()=>{sound=!sound;store.set('furiko-sound',sound?'1':'0');label();wake();$('snd').blur()};
+addEventListener('resize',size);
+label();kana();
+function speeds(){
+  $('speed').innerHTML=SPEED.map((x,i)=>`<button id="sp${i}" class="link" aria-pressed="${i===sp}">${x[0]}</button>`).join('');
+  SPEED.forEach((_,i)=>$('sp'+i).onclick=()=>{sp=i;store.set('furiko-speed',i);speeds();$('sp'+i).focus();hang([...'振り子の奥'],.35,SPEED[sp][1]*.9);t=1.1});
+  const top=+store.get(bestKey());$('best').textContent=top?`自己ベスト ${fmt(top)}秒`:'';
+}
+speeds();
+
+function boot(s){
+  const title=()=>{if(mode==='title')hang([...'振り子の奥'],.35,SPEED[sp][1]*.9)};
+  title();requestAnimationFrame(frame);
+  document.fonts.load(FONT,'振り子の奥'+ALL.join('')).then(()=>{
+    if(mode==='title')title();else if(mode==='play'&&rev<0&&fill.every(x=>!x))round();
+  },()=>{});
+  if(s?.words&&s.i<LEN.length){G=s;sp=s.sp??sp;show();round()}
+}
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>mode==='play'?{...G,i:rev<0?G.i:G.i+1}:{});
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+</body>
+</html>
