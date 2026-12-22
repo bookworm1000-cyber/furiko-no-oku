@@ -58,7 +58,6 @@ h1{font:800 clamp(32px,4vw,46px)/1.1 var(--m);margin:0 0 10px}
 #row{display:flex;align-items:center;justify-content:center;gap:20px;font-size:18px;font-weight:700}
 #slots{display:grid;grid-template-columns:repeat(var(--c),var(--s));gap:6px var(--gap)}
 #slots button{width:var(--s);height:calc(var(--s) + 6px);min-height:0;font:800 calc(var(--s)*.78)/var(--s) var(--m);border-bottom:2px solid}
-#slots .far{border-bottom:2px dotted}
 #slots .on{border-bottom-width:6px}
 #slots i{font:700 calc(var(--s)*.42)/var(--s) "Zen Kaku Gothic New",sans-serif}
 #slots .ok{border-bottom-style:dotted}
@@ -128,7 +127,7 @@ const MODES={
   x:{name:'20文字の文を読む',about:'3つの文',unit:'文目',len:[[20],[20],[20]],give:60,best:'furiko-kana-best-20'},
   t:{name:'120秒で何語読めるか',about:'だんだん長くなる',unit:'語目',len:[[3],[3],[4],[4],[5],[5],[6],[6],[7],[8],[9],[10],[11,13],[14,17]],limit:120,give:15,best:'furiko-kana-best-120'}};
 const rangeAt=i=>{const l=MODES[G.mode].len,x=l[Math.min(i,l.length-1)];return[x[0],x[1]??x[0]]};
-const wantFor=n=>[.42,.36,.27,.2,.15,.13,.11,.1][n-3]??.08;
+const wantFor=n=>[.42,.36,.27,.2,.15,.13,.11,.1][n-3]??.2;
 /* 拗音・促音・長音は、円盤いっぱいに組むと普通の仮名と見分けられないので使わない */
 const ALL=`つばめ ねむり かがみ とけい さくら ひかり けむり まくら こだま うさぎ めがね いのち ゆびわ すずめ あられ ほたる
 ゆうぐれ つきかげ しずけさ まよなか ともしび かみなり さざなみ ひぐらし ふくろう みずうみ あけがた むらさき ろうそく おもかげ たそがれ こもれび さみだれ うつせみ
@@ -155,7 +154,7 @@ const DAKU=Object.fromEntries([...'かきくけこさしすせそたちつてと
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),ease=x=>1-(1-clamp(x,0,1))**3,rnd=(a,b)=>a+Math.random()*(b-a);
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
-let mode='title',G=null,bobs=[],t=0,rev=-1,cur=0,parts=[],part=0,leave=-1,fill=[],lock=[],buf='',mod=0,W=0,H=0,geo={};
+let mode='title',G=null,bobs=[],t=0,rev=-1,cur=0,fill=[],lock=[],buf='',mod=0,W=0,H=0,geo={};
 
 function size(n=bobs.length){
   const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
@@ -163,14 +162,16 @@ function size(n=bobs.length){
   if(mode==='play'){
     const m=fill.length,cols=W<=900&&m>10?Math.ceil(m/2):m,gap=m>7||W<=640?6:14,s=$('slots').style;
     s.setProperty('--c',cols);s.setProperty('--gap',gap+'px');
-    s.setProperty('--s',Math.floor(Math.min(W<=640?40:50,(Math.min(W,1240)-(W>640?190:parts.length>1?34:100))/cols-gap))+'px');
+    s.setProperty('--s',Math.floor(Math.min(W<=640?40:50,(Math.min(W,1240)-(W>640?190:m>7?34:100))/cols-gap))+'px');
   }
   const top=50,bot=((mode==='title'?$('intro'):$('play')).getBoundingClientRect().top||H)-22,h=bot-top;
   /* 枚数が多いときは小さくし、吊る長さに差をつけて上下に散らす */
-  const few=W<=640?4:7,many=n>few,k=many?(few/n)**(W<=640?.3:.55):1,R=Math.max(22,Math.min(W*(W<=640?.215:.19),h*.33,190)*k);
+  const few=W<=640?4:7,many=n>few,k=!many?1:W>640?(few/n)**.75:n<=7?(few/n)**.3:.845*(7/n)**.66,R=Math.max(22,Math.min(W*(W<=640?.215:.19),h*.33,190)*k);
   const amp=Math.max(R*.8,Math.min(W/2-R-8,many?h*1.15:R*2.3)),low=bot-R;
   const D=many?Math.max(.45,(h-2*R)/R*.8*Math.min(1,(n-few+1)/7)):.45;
   geo={R,amp,low,D,L:Math.max(low+20,amp*1.75+(many?D*R:0)),top,bot};
+  /* 振り切ったときに、いちばん短い振り子が上の表示にかからないようにする */
+  while(many&&geo.D>.45&&swing({a:1,w:0,p:Math.PI/2,d:geo.D},0).y-R<top)geo.D-=.05;
 }
 const swing=(b,s)=>{const x=b.a*geo.amp*Math.sin(b.w*s+b.p),l=geo.L-b.d*geo.R,q=Math.asin(clamp(x/l,-.95,.95));return{x:W/2+x,y:geo.low-geo.L+l*Math.cos(q),q:-q}};
 
@@ -208,7 +209,7 @@ function glyph(b,ch){
 function hang(chars,want,fast){
   size(chars.length);bobs=arrange(chars.length,want,fast);
   bobs.forEach((b,i)=>glyph(b,chars[i]));
-  t=0;rev=leave=-1;
+  t=0;rev=-1;
 }
 function face(b,x,y,r,q,k){
   c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=COL[k];c.fill();
@@ -222,16 +223,16 @@ function lineup(n){
 function draw(dt){
   c.fillStyle='#000';c.fillRect(0,0,W/2,H);c.fillStyle='#fff';c.fillRect(W/2,0,W/2+1,H);
   if(mode==='end')return;
-  const n=bobs.length,inn=ease(t/(part?.7:1.1))*(leave<0?1:1-clamp(leave/.35,0,1)**2),e=rev<0?0:ease(rev/.9),{per,rows,rr}=lineup(n);
+  const n=bobs.length,inn=ease(t/1.1),e=rev<0?0:ease(rev/.9),{per,rows,rr}=lineup(n);
   for(let i=n-1;i>=0;i--){
     const b=bobs[i];let{x,y,q}=swing(b,t),r=geo.R;
-    y-=(1-inn)*(H+r);if(b.off)y=-r-20;
+    y-=(1-inn)*(H+r);
     if(e){
       const row=i/per|0,cols=Math.min(per,n-row*per),tx=W/2+(i%per-(cols-1)/2)*rr*2.1;
-      x=b.off?tx:x+(tx-x)*e;y+=((geo.top+geo.bot)/2+(row-(rows-1)/2)*rr*2.2-y)*e;r+=(rr-r)*e;q*=1-e}
+      x+=(tx-x)*e;y+=((geo.top+geo.bot)/2+(row-(rows-1)/2)*rr*2.2-y)*e;r+=(rr-r)*e;q*=1-e}
     const side=x>W/2+.5?1:x<W/2-.5?0:b.side;
     b.flip+=dt;
-    if(side!==b.side){b.side=side;b.flip=calm.matches?9:0;if(i===0&&mode==='play'&&rev<0&&leave<0&&t>1)tick(ac,side)}
+    if(side!==b.side){b.side=side;b.flip=calm.matches?9:0;if(i===0&&mode==='play'&&rev<0&&t>1)tick(ac,side)}
     const p=clamp(b.flip/FLIP,0,1),k=b.side,px=W/2+(x-W/2)*e,py=geo.low-geo.L-(1-inn)*(H+r);
     c.beginPath();c.moveTo(px,py);c.lineTo(x,y);
     c.lineWidth=6;c.strokeStyle=GREY;c.stroke();c.lineWidth=2;c.strokeStyle=COL[p<.5?1-k:k];c.stroke();
@@ -271,29 +272,22 @@ const label=()=>$('snd').textContent=sound?'音を消す':'音を出す';
 
 const fmt=s=>s.toFixed(1),say=s=>$('msg').textContent=s;
 function slots(){
-  $('slots').innerHTML=fill.map((x,i)=>`<button id="slot${i}" class="${i===cur?'on':''} ${i<parts[part][0]||i>=parts[part][1]?'far':''}" aria-label="${i+1}文字目 ${x||'空き'}${lock[i]?' 正解':''}">${x||(i===cur&&buf?`<i>${buf}</i>`:'&nbsp;')}</button>`).join('');
-  [...$('slots').children].forEach((b,i)=>b.onclick=()=>{if(!lock[i]&&rev<0&&i>=parts[part][0]&&i<parts[part][1]){cur=i;buf='';slots()}});
+  $('slots').innerHTML=fill.map((x,i)=>`<button id="slot${i}" class="${i===cur?'on':''}" aria-label="${i+1}文字目 ${x||'空き'}${lock[i]?' 正解':''}">${x||(i===cur&&buf?`<i>${buf}</i>`:'&nbsp;')}</button>`).join('');
+  [...$('slots').children].forEach((b,i)=>b.onclick=()=>{if(!lock[i]&&rev<0){cur=i;buf='';slots()}});
 }
 function kana(){
   $('kana').innerHTML=[...GRID].map(x=>{const y=mod===1?DAKU[x]:mod===2?HAN[x]:x;return x==='・'||!y?'<span></span>':`<button data-k="${y}">${y}</button>`}).join('');
   document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.m===mod));
 }
-const step=d=>{const[a,b]=parts[part],n=b-a;for(let k=1;k<=n;k++){const j=a+(cur-a+d*k+n*k)%n;if(!lock[j]){cur=j;return}}};
+const step=d=>{const n=fill.length;for(let k=1;k<=n;k++){const j=(cur+d*k+n*k)%n;if(!lock[j]){cur=j;return}}};
 function round(){
   mode='play';const w=G.words[G.i]??=pick(),n=w.length;
   fill=Array(n).fill('');lock=Array(n).fill(false);cur=0;buf='';
-  /* 長い文は円盤を小さくせず、組に分けて順に吊る */
-  const cap=innerWidth<=640?(n<=7?7:5):10,g=Math.ceil(n/cap);
-  parts=[...Array(g)].map((_,k)=>[Math.round(k*n/g),Math.round((k+1)*n/g)]);part=0;
-  $('row').classList.toggle('split',g>1);
+  $('row').classList.toggle('split',n>7&&innerWidth<=640);
   $('no').textContent=G.i+1+MODES[G.mode].unit;
   say(G.i?'':getComputedStyle($('keys')).display==='none'?'読めない文字はスペースで飛ばせます。「ん」は nn です。':'読めない文字は飛ばせます。');
-  $('skip').disabled=false;group();
-}
-function group(){
-  const[a,b]=parts[part],w=G.words[G.i];
-  if(parts.length>1)say(`手前から${a+1}〜${b}文字目が揺れています。`);
-  slots();hang([...w].slice(a,b),wantFor(b-a),SPEED*(1+Math.min(G.i,7)*.03));
+  $('skip').disabled=false;
+  slots();hang([...w],wantFor(n),SPEED*(1+Math.min(G.i,7)*.03));
 }
 function pick(){
   const[a,b]=rangeAt(G.i),all=ALL.filter(w=>w.length>=a&&w.length<=b),p=all.filter(w=>!G.words.includes(w)),q=p.length?p:all;
@@ -304,40 +298,33 @@ function show(){for(const i of['intro','end'])$(i).hidden=true;for(const i of['h
 const lose=()=>MODES[G.mode].limit?'減りました':'加算しました';
 function solved(gave){
   G.secs[G.i]=G.time-G.secs.reduce((a,b)=>a+b,0);G.gave[G.i]=!!gave;
-  const[a,b]=parts[part],now=bobs;
-  if(parts.length>1)bobs=[...G.words[G.i]].map((ch,i)=>i>=a&&i<b?now[i-a]:{...glyph({...now[0]},ch),off:true});
-  rev=0;leave=-1;$('skip').disabled=true;cur=-1;buf='';slots();
+  rev=0;$('skip').disabled=true;cur=-1;buf='';slots();
   say(gave?`答えを見たので${MODES[G.mode].give}秒${lose()}。`:`${fmt(G.secs[G.i])}秒で読みました。`);
   if(!gave)[294,440,587].forEach((f,i)=>setTimeout(note,i*90,f,.06,1.2));
 }
 function put(ch){
-  if(mode!=='play'||rev>=0||leave>=0||lock[cur])return;
+  if(mode!=='play'||rev>=0||lock[cur])return;
   buf='';fill[cur]=ch;
-  const[a,b]=parts[part],mine=fill.slice(a,b);
-  if(mine.every(Boolean)){
+  if(fill.every(Boolean)){
     const w=G.words[G.i];
-    for(let i=a;i<b;i++)lock[i]=w[i]===fill[i];
-    const bad=lock.slice(a,b).filter(x=>!x).length;
-    if(!bad){
-      if(part===parts.length-1)return solved();
-      cur=b;leave=0;note(440,.05,.6);
-    }else{
-      G.time+=MISS;for(let i=a;i<b;i++)if(!lock[i])fill[i]='';cur=lock.indexOf(false,a);
-      say(`${bad}文字違います。${MISS}秒${lose()}。`);note(110,.09,.4);
-      $('slots').classList.remove('miss');void $('slots').offsetWidth;$('slots').classList.add('miss');
-    }
-  }else for(let k=a;k<b;k++){cur=cur+1<b?cur+1:a;if(!fill[cur])break}
+    lock=fill.map((x,i)=>x===w[i]);
+    const bad=lock.filter(x=>!x).length;
+    if(!bad)return solved();
+    G.time+=MISS;fill=fill.map((x,i)=>lock[i]?x:'');cur=lock.indexOf(false);
+    say(`${bad}文字違います。${MISS}秒${lose()}。`);note(110,.09,.4);
+    $('slots').classList.remove('miss');void $('slots').offsetWidth;$('slots').classList.add('miss');
+  }else do cur=(cur+1)%fill.length;while(fill[cur]);
   slots();
 }
 function type(x){
-  if(mode!=='play'||rev>=0||leave>=0)return;
+  if(mode!=='play'||rev>=0)return;
   let s=buf+x;
   if(!isHead(s)){if(buf==='n')put('ん');s=isHead(x)?x:''}
   if(rev>=0)return;
   buf=s;if(RO[s])put(RO[s]);else slots();
 }
 function act(k){
-  if(mode!=='play'||rev>=0||leave>=0)return;
+  if(mode!=='play'||rev>=0)return;
   if(k==='back'){if(buf)buf=buf.slice(0,-1);else{if(!fill[cur])step(-1);if(!lock[cur])fill[cur]=''}}
   else if(buf==='n')put('ん');
   else{buf='';step(k==='left'?-1:1)}
@@ -360,7 +347,6 @@ function frame(now){
   if(rev<0)t+=dt;else if(mode==='play')rev+=dt;
   if(mode==='play'&&rev<0)G.time+=dt;
   if(mode==='play'){const l=MODES[G.mode].limit;$('time').textContent=l?`残り${fmt(Math.max(0,l-G.time))}秒`:fmt(G.time)+'秒'}
-  if(leave>=0&&rev<0&&(leave+=dt)>.35){part++;group()}
   draw(dt);
   if(mode==='play'){
     const M=MODES[G.mode],out=M.limit&&G.time>=M.limit;
@@ -387,8 +373,8 @@ function menu(){
   for(const k in MODES)$('mode-'+k).onclick=()=>start(k);
 }
 $('again').onclick=()=>start(G.mode);
-$('back').onclick=()=>{mode='title';part=0;$('end').hidden=true;$('head').hidden=$('intro').hidden=false;$('no').textContent='';$('time').hidden=true;menu();hang([...'振り子の奥'],.35,SPEED*.9)};
-$('skip').onclick=()=>{$('skip').blur();if(rev>=0||leave>=0)return;G.time+=MODES[G.mode].give;fill=[...G.words[G.i]];solved(true)};
+$('back').onclick=()=>{mode='title';$('end').hidden=true;$('head').hidden=$('intro').hidden=false;$('no').textContent='';$('time').hidden=true;menu();hang([...'振り子の奥'],.35,SPEED*.9)};
+$('skip').onclick=()=>{$('skip').blur();if(rev>=0)return;G.time+=MODES[G.mode].give;fill=[...G.words[G.i]];solved(true)};
 $('snd').onclick=()=>{sound=!sound;store.set('furiko-sound',sound?'1':'0');label();wake();$('snd').blur()};
 addEventListener('resize',()=>size());
 label();kana();
