@@ -344,7 +344,7 @@ function finish(){
 let last=0;
 function frame(now){
   const dt=Math.min(.05,(now-last)/1000||0);last=now;
-  if(rev<0){if(mode==='play'||!calm.matches||t<3)t+=dt}else if(mode==='play')rev+=dt;
+  if(rev<0)t+=dt;else if(mode==='play')rev+=dt;
   if(mode==='play'&&rev<0)G.time+=dt;
   if(mode==='play'){const l=MODES[G.mode].limit;$('time').textContent=l?`残り${fmt(Math.max(0,l-G.time))}秒`:fmt(G.time)+'秒'}
   if(leave>=0&&rev<0&&(leave+=dt)>.35){part++;group()}
